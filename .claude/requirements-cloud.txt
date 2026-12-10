@@ -11,3 +11,10 @@ onnxruntime>=1.17
 #
 # Test-suite only: some skills/ppt-master/scripts/tests modules build .docx fixtures
 python-docx>=1.1
+#
+# TEMPORARY compatibility constraint (narrows upstream mammoth>=1.6.0).
+# mammoth 1.13.1 started escaping & < > in its Markdown writer, so DOCX -> Markdown
+# (source_to_md/doc_to_md.py) emits R\&D and \<b\> instead of the literal text and
+# tests.test_source_literal_text fails; 1.13.0 and 1.12.x pass. Remove once upstream
+# PPT Master adapts to mammoth >= 1.13.1.
+mammoth>=1.6.0,<1.13.1

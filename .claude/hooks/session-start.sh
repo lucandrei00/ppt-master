@@ -8,6 +8,11 @@
 # 2. In Claude Code cloud sessions only: verifies the venv and self-heals it (creates
 #    it and installs requirements) when the environment setup script did not, e.g.
 #    when the session runs in an environment other than "PPT Master Cloud".
+# 3. In cloud sessions only: installs the preview fonts (Noto CJK/core, Open Sans) when
+#    missing and links .claude/fonts/ppt-master-fonts.conf into the user fontconfig
+#    directory, so LibreOffice, Chromium and CairoSVG previews substitute free fonts for
+#    the Office faces decks name. Local machines are left untouched (they may have the
+#    real Office fonts, which these aliases would shadow).
 #
 # Idempotent; installs run only when a requirements file changed since the last
 # successful install (hash file lives inside the venv, outside the repository).
@@ -48,6 +53,24 @@ if [ "${CLAUDE_CODE_REMOTE:-}" = "true" ]; then
       requirements.txt \
       skills/ppt-master/requirements.txt > "$hashes") || rm -f "$hashes"
   fi
+
+  # Preview fonts (OFL / Apache-2.0). The environment setup script normally installs
+  # them; this self-heals other environments. Failure only degrades previews.
+  # Capture first: under pipefail, `fc-list | grep -q` can fail on SIGPIPE after a match.
+  font_families="$(fc-list : family 2>/dev/null || true)"
+  if command -v fc-list >/dev/null 2>&1 && [[ "$font_families" != *"Noto Sans CJK SC"* ]]; then
+    if [ "$(id -u)" = "0" ] && command -v apt-get >/dev/null 2>&1; then
+      log "installing preview fonts (fonts-noto-cjk fonts-noto-core fonts-open-sans)"
+      { apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+          --no-install-recommends fonts-noto-cjk fonts-noto-core fonts-open-sans; } >/dev/null 2>&1 \
+        || log "WARNING: preview font install failed; CJK previews fall back to WenQuanYi"
+    else
+      log "WARNING: preview fonts missing and apt-get unavailable; previews use fallback fonts"
+    fi
+  fi
+  fc_dir="${XDG_CONFIG_HOME:-$HOME/.config}/fontconfig/conf.d"
+  mkdir -p "$fc_dir"
+  ln -sfn "$PROJECT_DIR/.claude/fonts/ppt-master-fonts.conf" "$fc_dir/60-ppt-master-fonts.conf"
 
   # Python Playwright must match the pre-installed Node Playwright so that it finds
   # the browsers already in $PLAYWRIGHT_BROWSERS_PATH (never run `playwright install`).
