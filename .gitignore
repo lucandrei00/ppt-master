@@ -27,6 +27,14 @@ $RECYCLE.BIN/
 # VSCode
 .vscode/
 .claude/
+# Project-level Claude Code configuration for PPT Master (tracked)
+!.claude/
+.claude/*
+!.claude/settings.json
+!.claude/requirements-cloud.txt
+!.claude/hooks/
+!.claude/skills/
+!.claude/README.md
 .spec-workflow/
 !.vscode/settings.json
 !.vscode/tasks.json
