@@ -1,0 +1,13 @@
+# Cloud-session extras for PPT Master (installed on top of skills/ppt-master/requirements.txt).
+# These are optional upstream; in Claude Code Cloud they enable features that would
+# otherwise degrade. Python Playwright is NOT listed here: the session-start hook pins it
+# to the version of the pre-installed Node Playwright so it reuses /opt/pw-browsers.
+#
+# SVG -> PNG fallback renderer used by svg_to_pptx (full gradient/filter support)
+cairosvg>=2.7
+# OCR for the Image to PPTX profile (scripts/image_ocr.py); models ship inside the wheel
+rapidocr>=3.0
+onnxruntime>=1.17
+#
+# Test-suite only: some skills/ppt-master/scripts/tests modules build .docx fixtures
+python-docx>=1.1
