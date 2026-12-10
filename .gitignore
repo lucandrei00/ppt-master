@@ -33,6 +33,7 @@ $RECYCLE.BIN/
 !.claude/settings.json
 !.claude/requirements-cloud.txt
 !.claude/hooks/
+!.claude/fonts/
 !.claude/skills/
 !.claude/README.md
 .spec-workflow/
